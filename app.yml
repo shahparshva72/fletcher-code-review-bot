@@ -1,0 +1,19 @@
+# GitHub App manifest — used by Probot's manifest flow to create the App.
+# https://probot.github.io/docs/development/#manually-configuring-a-github-app
+name: fletcher-code-review-bot
+description: Brutally honest TypeScript PR reviews in the style of Fletcher from Whiplash.
+url: https://github.com/shahparshva72/fletcher-code-review-bot
+
+default_permissions:
+  # Read the PR diff and surrounding file contents.
+  contents: read
+  # Read PR metadata.
+  metadata: read
+  # Create reviews and inline comments.
+  pull_requests: write
+  # Optional: publish a Check Run with the verdict (future scope).
+  checks: write
+
+default_events:
+  - pull_request
+  - pull_request_review_comment

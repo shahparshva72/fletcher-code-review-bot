@@ -1,0 +1,68 @@
+{
+  "name": "fletcher-code-review-bot",
+  "version": "0.1.0",
+  "description": "A Code Review Bot that reviews TypeScript codebases PRs in the brutal Fletcher (Whiplash) persona.",
+  "keywords": [
+    "ai",
+    "code-review",
+    "developer-tools",
+    "github-app",
+    "llm",
+    "probot",
+    "pull-request",
+    "static-analysis",
+    "typescript",
+    "vercel-ai-sdk"
+  ],
+  "homepage": "https://github.com/shahparshva72/fletcher-code-review-bot#readme",
+  "bugs": {
+    "url": "https://github.com/shahparshva72/fletcher-code-review-bot/issues"
+  },
+  "license": "MIT",
+  "author": "Parshva Shah",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahparshva72/fletcher-code-review-bot.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.85",
+    "@ai-sdk/google": "^3.0.83",
+    "@ai-sdk/openai": "^3.0.73",
+    "ai": "^6.0.208",
+    "dotenv": "^17.4.2",
+    "js-yaml": "^4.2.0",
+    "parse-diff": "^0.12.0",
+    "probot": "^14.3.2",
+    "smee-client": "^5.0.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "oxfmt": "^0.55.0",
+    "oxlint": "^1.70.0",
+    "tsx": "^4.22.4",
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.12.1"
+}

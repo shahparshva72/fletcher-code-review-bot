@@ -1,0 +1,71 @@
+# Deploy Fletcher to Cloud Run via Cloud Build.
+#
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_APP_ID=123456,_LLM_PROVIDER=gemini,_LLM_MODEL=gemini-2.5-flash
+#
+# Create secrets first: ./scripts/gcloud-setup.sh
+
+substitutions:
+  _APP_ID: ""
+  _REGION: us-central1
+  _SERVICE_NAME: fletcher-bot
+  _AR_REPO: fletcher-bot
+  _LLM_PROVIDER: gemini
+  _LLM_MODEL: gemini-2.5-flash
+  _LOG_LEVEL: info
+  _TIMEOUT: "900"
+  _MIN_INSTANCES: "1"
+  _MEMORY: 512Mi
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$COMMIT_SHA
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:latest
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        IMAGE="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$COMMIT_SHA"
+        BASE_SECRETS="PRIVATE_KEY=fletcher-github-private-key:latest,WEBHOOK_SECRET=fletcher-webhook-secret:latest"
+
+        case "${_LLM_PROVIDER}" in
+          anthropic) LLM_SECRET="ANTHROPIC_API_KEY=fletcher-anthropic-api-key:latest" ;;
+          openai)    LLM_SECRET="OPENAI_API_KEY=fletcher-openai-api-key:latest" ;;
+          gemini)    LLM_SECRET="GOOGLE_GENERATIVE_AI_API_KEY=fletcher-gemini-api-key:latest" ;;
+          *)
+            echo "Unknown _LLM_PROVIDER: ${_LLM_PROVIDER} (anthropic | openai | gemini)"
+            exit 1
+            ;;
+        esac
+
+        gcloud run deploy "${_SERVICE_NAME}" \
+          --image="$IMAGE" \
+          --region="${_REGION}" \
+          --platform=managed \
+          --allow-unauthenticated \
+          --port=8080 \
+          --timeout="${_TIMEOUT}" \
+          --min-instances="${_MIN_INSTANCES}" \
+          --memory="${_MEMORY}" \
+          --set-secrets="${BASE_SECRETS},${LLM_SECRET}" \
+          --set-env-vars="APP_ID=${_APP_ID},LLM_PROVIDER=${_LLM_PROVIDER},LLM_MODEL=${_LLM_MODEL},LOG_LEVEL=${_LOG_LEVEL},HOST=0.0.0.0"
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$COMMIT_SHA
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
