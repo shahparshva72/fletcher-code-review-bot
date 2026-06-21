@@ -15,6 +15,18 @@ const probotOptions = { SmeeClient };
 
 async function main(): Promise<void> {
   if (!isGithubAppConfigured()) {
+    const isProduction = process.env.NODE_ENV === "production";
+    const setupAllowed =
+      process.env.FLETCHER_ALLOW_SETUP === "true" || process.env.PROBOT_SETUP === "true";
+
+    if (isProduction && !setupAllowed) {
+      console.error(
+        "GitHub App credentials are required in production. Set APP_ID and PRIVATE_KEY, " +
+          "or set FLETCHER_ALLOW_SETUP=true to run Probot registration mode intentionally.",
+      );
+      process.exit(1);
+    }
+
     // Probot setup UI: http://localhost:<PORT>/probot (redirect from /).
     // SmeeClient creates a public webhook URL — GitHub rejects localhost hooks.
     await run(async () => {}, {

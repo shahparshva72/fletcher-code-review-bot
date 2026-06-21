@@ -59,6 +59,10 @@ function renderFiles(files: ReviewFile[]): string {
     .join("\n\n");
 }
 
+function wrapUntrusted(label: string, content: string): string {
+  return [`[UNTRUSTED_${label}_START]`, content, `[UNTRUSTED_${label}_END]`].join("\n");
+}
+
 function buildUserPrompt(
   files: ReviewFile[],
   detection: ContextDetection,
@@ -69,14 +73,14 @@ function buildUserPrompt(
     `Detected codebase context: ${detection.context.toUpperCase()}.`,
     `Emphasis for this review: ${detection.emphasis}`,
     "",
-    `Pull request title: ${prTitle}`,
-    prBody ? `Pull request description:\n${prBody}` : "Pull request description: (none)",
+    wrapUntrusted("PR_TITLE", prTitle),
+    prBody ? wrapUntrusted("PR_DESCRIPTION", prBody) : "Pull request description: (none)",
     "",
     "Review the following changed files. Apply all six passes. Anchor every",
     "finding to a real added line number from the diff below. If a pass surfaces",
     "nothing, simply omit findings for it.",
     "",
-    renderFiles(files),
+    wrapUntrusted("DIFF", renderFiles(files)),
   ].join("\n");
 }
 

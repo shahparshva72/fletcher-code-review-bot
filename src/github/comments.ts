@@ -1,6 +1,7 @@
 import type { AppOctokit } from "./types.js";
 import type { ReviewOutput } from "../review/reviewer.js";
 import { PASS_LABELS, type Finding, type Severity } from "../review/schema.js";
+import { isOwnedBotComment, resolveBotLogin } from "./bot-identity.js";
 
 /** Hidden marker so we can find and replace our own comments on re-review. */
 const MARKER = "<!-- fletcher-review-bot -->";
@@ -82,7 +83,7 @@ function buildSummary(args: PostArgs): string {
 }
 
 /** Remove our previous inline review comments so re-reviews don't pile up. */
-async function deletePriorInlineComments(args: PostArgs): Promise<void> {
+async function deletePriorInlineComments(args: PostArgs, botLogin: string): Promise<void> {
   const { octokit, owner, repo, pull_number } = args;
   const comments = await octokit.paginate(octokit.rest.pulls.listReviewComments, {
     owner,
@@ -92,14 +93,14 @@ async function deletePriorInlineComments(args: PostArgs): Promise<void> {
   });
 
   for (const comment of comments) {
-    if (comment.body.includes(MARKER)) {
+    if (isOwnedBotComment(comment, botLogin, MARKER)) {
       await octokit.rest.pulls.deleteReviewComment({ owner, repo, comment_id: comment.id });
     }
   }
 }
 
 /** Upsert a single sticky summary comment on the PR conversation. */
-async function upsertSummary(args: PostArgs, body: string): Promise<void> {
+async function upsertSummary(args: PostArgs, body: string, botLogin: string): Promise<void> {
   const { octokit, owner, repo, pull_number } = args;
   const comments = await octokit.paginate(octokit.rest.issues.listComments, {
     owner,
@@ -108,7 +109,7 @@ async function upsertSummary(args: PostArgs, body: string): Promise<void> {
     per_page: 100,
   });
 
-  const existing = comments.find((c) => c.body?.includes(MARKER));
+  const existing = comments.find((comment) => isOwnedBotComment(comment, botLogin, MARKER));
   if (existing) {
     await octokit.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
   } else {
@@ -123,8 +124,9 @@ async function upsertSummary(args: PostArgs, body: string): Promise<void> {
  */
 export async function postReview(args: PostArgs): Promise<void> {
   const { octokit, owner, repo, pull_number, commit_id, output } = args;
+  const botLogin = await resolveBotLogin(octokit);
 
-  await deletePriorInlineComments(args);
+  await deletePriorInlineComments(args, botLogin);
 
   if (output.findings.length > 0) {
     await octokit.rest.pulls.createReview({
@@ -142,5 +144,5 @@ export async function postReview(args: PostArgs): Promise<void> {
     });
   }
 
-  await upsertSummary(args, buildSummary(args));
+  await upsertSummary(args, buildSummary(args), botLogin);
 }

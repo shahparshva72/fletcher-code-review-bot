@@ -101,12 +101,12 @@ Install the App on a repository, open a PR, and Fletcher will get to work.
 
 Drop a `.fletcher.yml` at the root of any repo the App is installed on:
 
-| Key        | Default                                      | Description                               |
-| ---------- | -------------------------------------------- | ----------------------------------------- |
-| `enabled`  | `true`                                       | Master switch for the repo                |
-| `include`  | `**/*.{ts,tsx,js,jsx,mts,cts}`               | Glob(s) of files to review                |
-| `exclude`  | `**/*.d.ts`, `node_modules/**`, `dist/**`, … | Glob(s) to skip                           |
-| `maxFiles` | `40`                                         | Skip review above this many changed files |
+| Key        | Default                                      | Description                                               |
+| ---------- | -------------------------------------------- | --------------------------------------------------------- |
+| `enabled`  | `true`                                       | Master switch for the repo                                |
+| `include`  | `**/*.{ts,tsx,js,jsx,mts,cts}`               | Glob(s) of files to review                                |
+| `exclude`  | `**/*.d.ts`, `node_modules/**`, `dist/**`, … | Glob(s) to skip                                           |
+| `maxFiles` | `40`                                         | Skip review above this many changed files (hard cap: 100) |
 
 ```yaml
 enabled: true
@@ -116,8 +116,10 @@ include:
 exclude:
   - "**/*.test.ts"
   - "dist/**"
-maxFiles: 40 # skip enormous PRs
+maxFiles: 40 # skip enormous PRs (cannot exceed 100)
 ```
+
+Fork PRs load `.fletcher.yml` from the **base branch** so untrusted contributors cannot disable the bot or inflate limits via head-branch config. Same-repo PRs may honor head-branch config for testing changes before merge.
 
 ## Deployment
 
