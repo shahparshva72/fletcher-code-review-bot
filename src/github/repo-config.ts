@@ -1,9 +1,12 @@
 import type { Context } from "probot";
 import { DEFAULT_REPO_CONFIG, parseRepoConfig, type RepoConfig } from "../config.js";
 
-export function isSameRepoPullRequest(
-  pr: Context<"pull_request">["payload"]["pull_request"],
-): boolean {
+type PullRequestRepoRef = {
+  head: { repo?: { full_name?: string } | null };
+  base: { repo?: { full_name?: string } | null };
+};
+
+export function isSameRepoPullRequest(pr: PullRequestRepoRef): boolean {
   return pr.head.repo?.full_name === pr.base.repo?.full_name;
 }
 
