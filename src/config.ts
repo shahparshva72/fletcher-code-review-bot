@@ -90,7 +90,12 @@ const RepoConfigSchema = z.object({
   exclude: z
     .array(z.string().min(1))
     .default(["**/*.d.ts", "node_modules/**", "dist/**", "build/**"]),
-  maxFiles: z.number().int().positive().default(40).transform((n) => Math.min(n, MAX_MAX_FILES)),
+  maxFiles: z
+    .number()
+    .int()
+    .positive()
+    .default(40)
+    .transform((n) => Math.min(n, MAX_MAX_FILES)),
 });
 
 export type RepoConfig = z.infer<typeof RepoConfigSchema>;
