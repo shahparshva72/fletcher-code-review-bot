@@ -74,7 +74,7 @@ function buildUserPrompt(
     `Emphasis for this review: ${detection.emphasis}`,
     "",
     wrapUntrusted("PR_TITLE", prTitle),
-    prBody ? wrapUntrusted("PR_DESCRIPTION", prBody) : "Pull request description: (none)",
+    wrapUntrusted("PR_DESCRIPTION", prBody || "(none)"),
     "",
     "Review the following changed files. Apply all six passes. Anchor every",
     "finding to a real added line number from the diff below. If a pass surfaces",

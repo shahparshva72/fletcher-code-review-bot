@@ -1,14 +1,10 @@
 import type { Context } from "probot";
 import { DEFAULT_REPO_CONFIG, parseRepoConfig, type RepoConfig } from "../config.js";
 
-/**
- * Fork PRs can mutate `.fletcher.yml` on the head branch to disable the bot or
- * inflate limits. Same-repo PRs are treated as trusted for config overrides.
- */
 export function isSameRepoPullRequest(
   pr: Context<"pull_request">["payload"]["pull_request"],
 ): boolean {
-  return pr.head.repo?.full_name === pr.base.repo.full_name;
+  return pr.head.repo?.full_name === pr.base.repo?.full_name;
 }
 
 async function fetchRepoConfigYaml(
@@ -29,7 +25,7 @@ async function fetchRepoConfigYaml(
       return Buffer.from(res.data.content, "base64").toString("utf8");
     }
   } catch {
-    // 404 (no config file) or any read error → caller falls back to defaults.
+    // 404 (no config file) or any read error → defaults.
   }
 
   return undefined;

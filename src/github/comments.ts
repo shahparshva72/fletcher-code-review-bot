@@ -109,7 +109,7 @@ async function upsertSummary(args: PostArgs, body: string, botLogin: string): Pr
     per_page: 100,
   });
 
-  const existing = comments.find((comment) => isOwnedBotComment(comment, botLogin, MARKER));
+  const existing = comments.find((c) => isOwnedBotComment(c, botLogin, MARKER));
   if (existing) {
     await octokit.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
   } else {

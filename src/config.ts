@@ -80,7 +80,6 @@ export function readEnvConfig(): EnvConfig {
   return parseEnv().llm;
 }
 
-/** Hard ceiling for per-repo `maxFiles`; YAML cannot exceed this. */
 export const MAX_MAX_FILES = 100;
 
 const RepoConfigSchema = z.object({
@@ -91,12 +90,7 @@ const RepoConfigSchema = z.object({
   exclude: z
     .array(z.string().min(1))
     .default(["**/*.d.ts", "node_modules/**", "dist/**", "build/**"]),
-  maxFiles: z
-    .number()
-    .int()
-    .positive()
-    .default(40)
-    .transform((value) => Math.min(value, MAX_MAX_FILES)),
+  maxFiles: z.number().int().positive().default(40).transform((n) => Math.min(n, MAX_MAX_FILES)),
 });
 
 export type RepoConfig = z.infer<typeof RepoConfigSchema>;
