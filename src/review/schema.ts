@@ -24,6 +24,23 @@ export const SeverityRating = z.enum([
 ]);
 export type SeverityRating = z.infer<typeof SeverityRating>;
 
+/**
+ * How close this PR is to being merged, 0–100.
+ * 100 = approve & merge now. 0 = close the PR and start over.
+ * Calibrated against severityRating so the two never contradict.
+ */
+export const Approvability = z
+  .number()
+  .int()
+  .min(0)
+  .max(100)
+  .describe(
+    "Merge-readiness percentage. 95-100: merge now. 80-94: trivial nits only. " +
+      "60-79: minor revisions required. 40-59: substantial rework. " +
+      "20-39: wrong direction, major rewrite. 0-19: do not merge under any circumstances.",
+  );
+export type Approvability = z.infer<typeof Approvability>;
+
 export const Finding = z.object({
   file: z.string().describe("Repository-relative path of the changed file."),
   line: z
@@ -50,6 +67,7 @@ export const ReviewResult = z.object({
   findings: z.array(Finding),
   verdict: z.string().describe("1-2 brutal sentences on overall quality."),
   severityRating: SeverityRating,
+  approvability: Approvability,
   oneThingRight: z.string().describe("The single genuine compliment, delivered reluctantly."),
 });
 export type ReviewResult = z.infer<typeof ReviewResult>;
