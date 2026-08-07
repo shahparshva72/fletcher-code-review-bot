@@ -1,6 +1,7 @@
 import type { AppOctokit } from "./types.js";
 import type { ReviewOutput } from "../review/reviewer.js";
 import { PASS_LABELS, type Finding, type Severity } from "../review/schema.js";
+import { approvabilityLine } from "./format.js";
 
 /** Hidden marker so we can find and replace our own comments on re-review. */
 const MARKER = "<!-- fletcher-review-bot -->";
@@ -62,6 +63,8 @@ function buildSummary(args: PostArgs): string {
     `**Findings:** ${output.findings.length === 0 ? "none — but don't get comfortable" : breakdown}`,
     "",
     `**Verdict:** ${ratingLine}`,
+    "",
+    approvabilityLine(output.approvability),
   ];
 
   if (truncated) {

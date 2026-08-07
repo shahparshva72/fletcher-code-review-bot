@@ -6,6 +6,7 @@ import { detectContext, type ContextDetection } from "../context/detect.js";
 import { resolveModel } from "./provider.js";
 import { loadFletcherSystemPrompt } from "./skill.js";
 import { ReviewResult, type Finding } from "./schema.js";
+import { deriveApprovability } from "./approvability.js";
 
 /** Rough character budget per LLM request; PRs above this are reviewed in chunks. */
 const CHUNK_CHAR_BUDGET = 45_000;
@@ -14,6 +15,7 @@ export interface ReviewOutput {
   findings: Finding[];
   verdict: string;
   severityRating: ReviewResult["severityRating"];
+  approvability: number;
   oneThingRight: string;
   context: ContextDetection["context"];
 }
@@ -121,6 +123,7 @@ export async function reviewFiles({
   const allFindings: Finding[] = [];
   let verdict = "";
   let severityRating: ReviewResult["severityRating"] = "Mediocre";
+  let approvability: number | undefined;
   let oneThingRight = "";
 
   for (let i = 0; i < chunks.length; i++) {
@@ -142,6 +145,7 @@ export async function reviewFiles({
       if (i === 0) {
         verdict = object.verdict;
         severityRating = object.severityRating;
+        approvability = object.approvability;
         oneThingRight = object.oneThingRight;
       }
     } catch (error) {
@@ -157,6 +161,7 @@ export async function reviewFiles({
     findings: allFindings,
     verdict: verdict || "Reviewed. The structure held together better than your last attempt.",
     severityRating,
+    approvability: approvability ?? deriveApprovability(allFindings),
     oneThingRight: oneThingRight || "You shipped something. That's a start. Don't celebrate.",
     context: detection.context,
   };
