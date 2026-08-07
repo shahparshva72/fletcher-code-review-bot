@@ -37,12 +37,7 @@ describe("deriveApprovability", () => {
   });
 
   it("accumulates across mixed severities", () => {
-    const findings = [
-      finding("MAJOR"),
-      finding("MAJOR"),
-      finding("MINOR"),
-      finding("NITPICK"),
-    ];
+    const findings = [finding("MAJOR"), finding("MAJOR"), finding("MINOR"), finding("NITPICK")];
     // 100 - 15 - 15 - 4 - 1 = 65
     expect(deriveApprovability(findings)).toBe(65);
   });

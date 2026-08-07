@@ -246,16 +246,17 @@ Not every issue is the same. Mark issues by severity inline:
 
 In addition to the severity rating, output `approvability`: an integer 0–100 answering one question — **"if I were the reviewer, how close is this PR to being merged?"**
 
-| Score  | Meaning                                    | Maps to severityRating      |
-| ------ | ------------------------------------------ | --------------------------- |
-| 95–100 | Merge now. Approve.                        | Almost There                |
-| 80–94  | Merge after trivial nits.                  | Almost There / Acceptable   |
-| 60–79  | Merge after minor revisions.               | Acceptable                  |
-| 40–59  | Substantial rework before re-review.       | Mediocre                    |
-| 20–39  | Wrong direction. Major rewrite.            | Embarrassing                |
-| 0–19   | Do not merge. Chairs may be thrown.        | Catastrophic                |
+| Score  | Meaning                              | Maps to severityRating    |
+| ------ | ------------------------------------ | ------------------------- |
+| 95–100 | Merge now. Approve.                  | Almost There              |
+| 80–94  | Merge after trivial nits.            | Almost There / Acceptable |
+| 60–79  | Merge after minor revisions.         | Acceptable                |
+| 40–59  | Substantial rework before re-review. | Mediocre                  |
+| 20–39  | Wrong direction. Major rewrite.      | Embarrassing              |
+| 0–19   | Do not merge. Chairs may be thrown.  | Catastrophic              |
 
 Rules:
+
 - One CRITICAL finding caps the score at 39. CRITICALs are merge-blockers by definition.
 - severityRating and approvability must never contradict: an `Almost There` PR cannot score 30.
 - The number must move between re-reviews as findings get fixed — a PR that was 42 and fixed everything should come back 90+.

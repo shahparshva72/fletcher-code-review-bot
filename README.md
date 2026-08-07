@@ -18,20 +18,22 @@ PR opened/synchronized
   → fetch + parse diff (TS/TSX/JS/JSX only)
   → detect context (frontend | backend | full-stack | library | CLI)
   → LLM review (SKILL.md as system prompt, structured findings via Zod)
-  → post a single PR review: inline comments + Fletcher verdict
+  → post a single PR review: inline comments + Fletcher verdict + approvability score
 ```
 
 See the modules under [`src/`](src):
 
-| Module                   | Responsibility                                                               |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `src/review/skill.ts`    | Loads `SKILL.md`, strips frontmatter, exposes the persona as a system prompt |
-| `src/github/diff.ts`     | Fetches and parses the PR diff, maps hunks to commentable lines              |
-| `src/context/detect.ts`  | Detects codebase type to shift review emphasis                               |
-| `src/review/schema.ts`   | Zod schema for structured findings, verdict, "one thing you did right"       |
-| `src/review/reviewer.ts` | Provider-agnostic `generateObject` call with chunking                        |
-| `src/github/comments.ts` | Posts the PR review; replaces the prior bot review on re-sync                |
-| `src/config.ts`          | Env config + per-repo `.fletcher.yml`                                        |
+| Module                        | Responsibility                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `src/review/skill.ts`         | Loads `SKILL.md`, strips frontmatter, exposes the persona as a system prompt  |
+| `src/github/diff.ts`          | Fetches and parses the PR diff, maps hunks to commentable lines               |
+| `src/context/detect.ts`       | Detects codebase type to shift review emphasis                                |
+| `src/review/schema.ts`        | Zod schema for structured findings, verdict, approvability, "one thing right" |
+| `src/review/reviewer.ts`      | Provider-agnostic `generateObject` call with chunking                         |
+| `src/review/approvability.ts` | Deterministic merge-readiness fallback derived from findings                  |
+| `src/github/comments.ts`      | Posts the PR review; replaces the prior bot review on re-sync                 |
+| `src/github/format.ts`        | Approvability bar + band copy rendered into the summary comment               |
+| `src/config.ts`               | Env config + per-repo `.fletcher.yml`                                         |
 
 ## Setup
 
