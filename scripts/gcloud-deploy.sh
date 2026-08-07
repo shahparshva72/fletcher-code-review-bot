@@ -25,7 +25,7 @@ if [[ -f .env ]]; then
 fi
 
 APP_ID="${APP_ID:-}"
-LLM_PROVIDER="${LLM_PROVIDER:-anthropic}"
+LLM_PROVIDER="${LLM_PROVIDER:-gemini}"
 LLM_MODEL="${LLM_MODEL:-}"
 LOG_LEVEL="${LOG_LEVEL:-info}"
 

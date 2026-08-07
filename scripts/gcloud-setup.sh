@@ -110,7 +110,7 @@ else
   echo "  skip fletcher-webhook-secret (set WEBHOOK_SECRET in .env)"
 fi
 
-LLM_PROVIDER="${LLM_PROVIDER:-anthropic}"
+LLM_PROVIDER="${LLM_PROVIDER:-gemini}"
 case "$LLM_PROVIDER" in
   anthropic)
     if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then

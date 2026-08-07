@@ -16,7 +16,7 @@ export const EnvSchema = z
     WEBHOOK_SECRET: z.string().min(1),
     PRIVATE_KEY: z.string().min(1).optional(),
     PRIVATE_KEY_PATH: z.string().min(1).optional(),
-    LLM_PROVIDER: z.string().toLowerCase().pipe(LlmProviderSchema).default("anthropic"),
+    LLM_PROVIDER: z.string().toLowerCase().pipe(LlmProviderSchema).default("gemini"),
     LLM_MODEL: z.string().trim().min(1),
     ANTHROPIC_API_KEY: z.string().min(1).optional().nullable(),
     OPENAI_API_KEY: z.string().min(1).optional().nullable(),

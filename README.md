@@ -61,9 +61,9 @@ Alternatively, create the App manually in GitHub settings and fill in the creden
 In `.env`:
 
 ```ini
-LLM_PROVIDER=anthropic          # or openai | gemini
-LLM_MODEL=claude-sonnet-4-5     # or gpt-4.1, gemini-2.5-pro, etc.
-ANTHROPIC_API_KEY=sk-ant-...    # or OPENAI_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-3.6-flash
+GOOGLE_GENERATIVE_AI_API_KEY=... # or ANTHROPIC_API_KEY / OPENAI_API_KEY
 ```
 
 ### 4. Run
@@ -80,20 +80,20 @@ Install the App on a repository, open a PR, and Fletcher will get to work.
 
 ### Environment variables
 
-| Variable                       | Required              | Default     | Description                                          |
-| ------------------------------ | --------------------- | ----------- | ---------------------------------------------------- |
-| `APP_ID`                       | yes                   | —           | GitHub App ID                                        |
-| `PRIVATE_KEY`                  | yes\*                 | —           | GitHub App private key (PEM; `\n` for newlines)      |
-| `PRIVATE_KEY_PATH`             | yes\*                 | —           | Path to a `.pem` file (alternative to `PRIVATE_KEY`) |
-| `WEBHOOK_SECRET`               | yes                   | —           | Webhook signature secret                             |
-| `WEBHOOK_PROXY_URL`            | local only            | —           | smee.io URL for local webhook forwarding             |
-| `LLM_PROVIDER`                 | no                    | `anthropic` | `anthropic` \| `openai` \| `gemini`                  |
-| `LLM_MODEL`                    | yes                   | —           | Model id for the chosen provider                     |
-| `ANTHROPIC_API_KEY`            | if provider=anthropic | —           | Anthropic key                                        |
-| `OPENAI_API_KEY`               | if provider=openai    | —           | OpenAI key                                           |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | if provider=gemini    | —           | Google Gemini key                                    |
-| `PORT`                         | no                    | `3000`      | HTTP port                                            |
-| `LOG_LEVEL`                    | no                    | `info`      | `fatal`\|`error`\|`warn`\|`info`\|`debug`\|`trace`   |
+| Variable                       | Required              | Default  | Description                                          |
+| ------------------------------ | --------------------- | -------- | ---------------------------------------------------- |
+| `APP_ID`                       | yes                   | —        | GitHub App ID                                        |
+| `PRIVATE_KEY`                  | yes\*                 | —        | GitHub App private key (PEM; `\n` for newlines)      |
+| `PRIVATE_KEY_PATH`             | yes\*                 | —        | Path to a `.pem` file (alternative to `PRIVATE_KEY`) |
+| `WEBHOOK_SECRET`               | yes                   | —        | Webhook signature secret                             |
+| `WEBHOOK_PROXY_URL`            | local only            | —        | smee.io URL for local webhook forwarding             |
+| `LLM_PROVIDER`                 | no                    | `gemini` | `anthropic` \| `openai` \| `gemini`                  |
+| `LLM_MODEL`                    | yes                   | —        | Model id for the chosen provider                     |
+| `ANTHROPIC_API_KEY`            | if provider=anthropic | —        | Anthropic key                                        |
+| `OPENAI_API_KEY`               | if provider=openai    | —        | OpenAI key                                           |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | if provider=gemini    | —        | Google Gemini key                                    |
+| `PORT`                         | no                    | `3000`   | HTTP port                                            |
+| `LOG_LEVEL`                    | no                    | `info`   | `fatal`\|`error`\|`warn`\|`info`\|`debug`\|`trace`   |
 
 \*Provide either `PRIVATE_KEY` or `PRIVATE_KEY_PATH`.
 
@@ -169,7 +169,7 @@ Webhook URL: https://<cloud-run-url>/api/github/webhooks
 
 ```bash
 gcloud builds submit --config cloudbuild.yaml \
-  --substitutions=_APP_ID=YOUR_GITHUB_APP_ID,_LLM_PROVIDER=gemini,_LLM_MODEL=gemini-2.5-flash
+  --substitutions=_APP_ID=YOUR_GITHUB_APP_ID,_LLM_PROVIDER=gemini,_LLM_MODEL=gemini-3.6-flash
 ```
 
 `_LLM_PROVIDER` selects the Secret Manager key (`anthropic` | `openai` | `gemini`), same as `gcloud-deploy.sh`.
@@ -215,7 +215,7 @@ See the plan for future scope: repo-wide RAG indexing for true codebase context,
 
 ## Cost
 
-Each PR review sends the changed diff (chunked) to your LLM provider and pays per token. Large PRs cost more; `maxFiles` caps the worst case. A fast, inexpensive model (e.g. `gemini-2.5-flash` or `claude-haiku`) is recommended for everyday use.
+Each PR review sends the changed diff (chunked) to your LLM provider and pays per token. Large PRs cost more; `maxFiles` caps the worst case. A fast, inexpensive model such as `gemini-3.6-flash` is recommended for everyday use.
 
 ## License
 
